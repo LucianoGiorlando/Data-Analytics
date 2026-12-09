@@ -1,4 +1,4 @@
--- Motor utilizado: MySQL Workbench
+-- Motor utilizado: MySQL
 
 USE ventas_tech_db;
 
