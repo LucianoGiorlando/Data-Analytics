@@ -27,7 +27,9 @@ ORDER BY v.id_venta;
 
 
 -- Consulta 2: Clientes sin ventas (LEFT JOIN)
--- Propósito: detectar clientes registrados sin compras para accionar e incentivar su primera compra.
+-- Propósito: detectar clientes registrados sin compras para que el área de CRM pueda accionar e incentivar su primera compra.
+
+-- 1. Ejecución inicial sobre los datos originales de la base
 SELECT 
 	c.nombre,
     c.email,
@@ -36,11 +38,29 @@ FROM clientes AS c
 LEFT JOIN ventas AS v
 	ON c.id_cliente = v.id_cliente
 WHERE v.id_venta IS NULL;
--- Hallazgo: Se detectó un solo cliente sin registros de compra, y al contar con su email permite a CRM realizar un contacto directo ofreciendo un descuento para convertirlo en comprador.
+-- Hallazgo: La consulta devuelve 0 filas. Con los datos originales de la base, todos los clientes registraron al menos una compra.
+
+-- 2. Alta de un cliente nuevo sin compras para demostrar el comportamiento del LEFT JOIN
+INSERT INTO clientes (id_cliente, nombre, email, ciudad, fecha_registro)
+VALUES
+	(6, 'Luciano Giorlando', 'luciano@mail.com', 'Mendoza', '2024-05-02');
+    
+-- 3. Re-ejecución de la consulta tras la inserción
+SELECT 
+	c.nombre,
+    c.email,
+    c.fecha_registro
+FROM clientes AS c
+LEFT JOIN ventas AS v
+	ON c.id_cliente = v.id_cliente
+WHERE v.id_venta IS NULL;
+-- Hallazgo (tras el INSERT): Se detectó 1 cliente sin registros de compra (Luciano Giorlando), por lo que al contar con su email el área de CRM puede enviarle un contacto directo o incentivo para concretar su primera compra.
 
 
 -- Consulta 3: Productos sin ventas (LEFT JOIN)
 -- Propósito: identificar artículos sin ventas para que el área de Producto evalúe su desempeño comercial.
+
+-- 1. Ejecución inicial sobre los datos originales de la base
 SELECT
 	p.nombre_producto,
     cat.nombre_categoria,
@@ -51,7 +71,25 @@ INNER JOIN categorias AS cat
 LEFT JOIN ventas AS v
 	ON p.id_producto = v.id_producto
 WHERE v.id_venta IS NULL;
--- Hallazgo: Se detectó 1 producto sin ventas, por lo que el área de Producto puede revisar su precio o evaluar su continuidad.
+-- Hallazgo: La consulta devuelve 0 filas. Con los datos originales de la base, todos los productos registraron al menos una compra.
+
+-- 2. Alta de un producto nuevo sin ventas para demostrar el comportamiento del LEFT JOIN
+INSERT INTO productos (id_producto, nombre_producto, id_categoria, precio, stock, activo)
+VALUES
+	(7, 'Memoria RAM 16 gb', 4, 250.00, 25, 1);
+
+-- 3. Re-ejecución de la consulta tras la inserción
+SELECT
+	p.nombre_producto,
+    cat.nombre_categoria,
+    p.precio
+FROM productos AS p
+INNER JOIN categorias AS cat
+	ON p.id_categoria = cat.id_categoria
+LEFT JOIN ventas AS v
+	ON p.id_producto = v.id_producto
+WHERE v.id_venta IS NULL;
+-- Hallazgo (tras el INSERT): Se detectó 1 producto sin ventas (Memoria RAM 16 gb), por lo que el área de Producto puede revisar su posicionamiento, precio o rotación inicial.
 
 
 -- Consulta 4: Consolidado por periodo (UNION ALL)
